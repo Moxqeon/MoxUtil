@@ -12,7 +12,6 @@ import java.util.Map;
 /**
  * SQL 语句生成工具类，根据类结构生成建表、插入、查询等 SQL 语句。
  */
-@Extension
 public final class SQLUtil {
     private SQLUtil() {
         throw new IllegalStateException();

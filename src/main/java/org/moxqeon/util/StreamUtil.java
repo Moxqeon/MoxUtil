@@ -11,13 +11,12 @@ import java.io.InputStream;
 /**
  * 输入流工具对象，提供按缓冲区读取输入流的方法。
  */
-@Extension
 public final class StreamUtil {
     private StreamUtil() {
         throw new IllegalStateException();
     }
 
-    public static byte[] readAllBytes(@This @NotNull InputStream $this, int bufferSize) {
+    public static byte[] readAllBytes(@NotNull InputStream $this, int bufferSize) {
         ByteArrayOutputStream byteArrayOutput = new ByteArrayOutputStream();
         byte[] buffer = new byte[bufferSize];
         int len;

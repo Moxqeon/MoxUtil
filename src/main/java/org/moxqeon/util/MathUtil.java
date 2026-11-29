@@ -12,14 +12,12 @@ import java.util.Random;
  * 数学计算工具类，提供范围判断、随机数、取整、概率等计算方法。
  */
 
-
-@Extension
 public final class MathUtil {
     private MathUtil() {
         throw new IllegalStateException();
     }
 
-    public static <N extends Number> boolean isInRange(@This @NotNull N $this, @NotNull N min, @NotNull N max) {
+    public static <N extends Number> boolean isInRange(@NotNull N $this, @NotNull N min, @NotNull N max) {
         return Range.closed(min.doubleValue(), max.doubleValue()).contains($this.doubleValue());
     }
 
@@ -71,7 +69,7 @@ public final class MathUtil {
         return Math.tan(tan / 180.0D * Math.PI);
     }
 
-    public static boolean chance(@This @NotNull Float $this) {
+    public static boolean chance(@NotNull Float $this) {
         return (Math.random() < $this);
     }
 
@@ -83,13 +81,13 @@ public final class MathUtil {
         return new Random().nextInt(total) < chance;
     }
 
-    public static int floor(@This @NotNull Float $this) {
+    public static int floor(@NotNull Float $this) {
         float f = $this;
         int i = (int) f;
         return (f < i) ? (i - 1) : i;
     }
 
-    public static int ceil(@This @NotNull Float $this) {
+    public static int ceil(@NotNull Float $this) {
         float f = $this;
         int i = (int) f;
         return (i < f) ? (i + 1) : i;

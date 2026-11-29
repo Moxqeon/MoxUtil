@@ -2,9 +2,6 @@ package org.moxqeon.util;
 
 import com.google.common.base.Converter;
 import com.google.common.base.Function;
-import manifold.ext.rt.api.Extension;
-import manifold.ext.rt.api.Jailbreak;
-import manifold.ext.rt.api.This;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -13,7 +10,6 @@ import java.util.List;
 /**
  * 列表（List）操作工具类，提供随机占位替换、统计、转换等便捷方法。
  */
-@Extension
 public final class ListUtil {
     private ListUtil() {
         throw new IllegalStateException();
@@ -57,7 +53,7 @@ public final class ListUtil {
 
     public static <O, T> List<T> convert(@NotNull List<O> list, @NotNull Converter<O, T> converter) {
         List<T> result = new ArrayList<>();
-        list.forEach(o7 -> result.add(converter.convert(o)));
+        list.forEach(o -> result.add(converter.convert(o)));
         return result;
     }
 

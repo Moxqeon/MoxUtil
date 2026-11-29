@@ -6,7 +6,6 @@ import org.jetbrains.annotations.NotNull;
 /**
  * 基本类型数组与对应包装类型数组之间相互转换的工具类。
  */
-@Extension
 public final class PrimitiveUtil {
     private PrimitiveUtil() {
         throw new IllegalStateException();
