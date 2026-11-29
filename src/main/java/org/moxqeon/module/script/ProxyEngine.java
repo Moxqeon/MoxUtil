@@ -3,7 +3,6 @@ package org.moxqeon.module.script;
 import org.graalvm.polyglot.Context;
 import org.graalvm.polyglot.Engine;
 import org.jetbrains.annotations.NotNull;
-import org.moxqeon.MoxUtil;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -14,20 +13,14 @@ import java.util.Map;
  * @param <T> 用于标识上下文的键类型
  */
 public abstract class ProxyEngine<T> {
-    private final ClassLoader classLoader;
     private final Engine jsEngine;
     private final Map<String, Object> globalObjects = new HashMap<>();
     private final Map<T, Context> contexts = new HashMap<>();
 
-    public ProxyEngine(@NotNull Class<?> clazz) {
-        this.classLoader = clazz.getClassLoader();
+    public ProxyEngine() {
         this.jsEngine = Engine.create("js");
         globalObjects.put("Tool", JavaScriptTool.class);
         globalObjects.put("engine", this);
-    }
-
-    public ProxyEngine() {
-        this(MoxUtil.class);
     }
 
     /**
