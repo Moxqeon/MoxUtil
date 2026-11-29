@@ -45,7 +45,6 @@ public final class ZipContainer {
             } else {
                 pointerName = pointer + folder;
             }
-//            String dirName = pointerName.substring(1);
             output.putNextEntry(new ZipEntry(pointerName.substring(1)));
             output.closeEntry();
             setPointer(pointerName);
