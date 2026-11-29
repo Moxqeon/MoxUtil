@@ -1,23 +1,32 @@
 package org.moxqeon.api;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.io.IOException;
 
 /**
  * IO 操作结果，封装成功标志与可能出现的异常。
  */
 public class IOResult {
-    public static final IOResult SUCCESS = new IOResult(true);
-    public static final IOResult FAILURE_WITH_NO_EX = new IOResult(false);
+    public static final IOResult SUCCESS = new IOResult();
+    public static final IOResult FAIL = new IOResult(null);
 
     private final boolean success;
+    @Nullable
     private final IOException exception;
 
     public IOResult(boolean success) {
-        this(success, null);
+        this.success = success;
+        this.exception = null;
     }
 
-    public IOResult(boolean success, IOException exception) {
-        this.success = success;
+    public IOResult() {
+        this.success = true;
+        this.exception = null;
+    }
+
+    public IOResult(@Nullable IOException exception) {
+        this.success = false;
         this.exception = exception;
     }
 
@@ -25,7 +34,8 @@ public class IOResult {
         return success;
     }
 
+    @Nullable
     public IOException getException() {
-        return exception;
+        return success ? null : exception;
     }
 }
