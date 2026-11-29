@@ -1,8 +1,6 @@
 package org.moxqeon.util;
 
 import com.google.common.base.Preconditions;
-import manifold.ext.rt.api.Extension;
-import manifold.ext.rt.api.This;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -13,6 +11,7 @@ import javax.swing.filechooser.FileFilter;
 import java.io.*;
 import java.net.URL;
 import java.nio.charset.Charset;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,9 +19,8 @@ import java.util.List;
 /**
  * 文件与目录操作工具类，涵盖读写、复制、下载、哈希、清理及文件选择等功能。
  */
-@Extension
 public final class FileUtil {
-    public static final String SLASH = System.getProperty("file.separator");
+    public static final String SLASH = FileSystems.getDefault().getSeparator();
 
     public static final File USER_DIR = new File(System.getProperty("user.dir"));
 
@@ -127,25 +125,25 @@ public final class FileUtil {
     @NotNull
     public static IOResult write(@NotNull File file, @NotNull String content, @NotNull Charset charset) {
         File parent = file.getParentFile();
-        if (createDir(parent).success() || parent.exists()) {
+        IOResult parentResult = createDir(parent);
+        if (parentResult.success() || parent.exists())
             try {
                 Files.writeString(file.toPath(), content, charset);
                 return IOResult.SUCCESS;
             } catch (IOException e) {
-                return new IOResult(false, e);
+                return new IOResult(e);
             }
-        }
-        return IOResult.FAILURE_WITH_NO_EX;
+        return IOResult.FAIL;
     }
 
     @NotNull
     public static IOResult writeResource(@NotNull File file, @NotNull ClassLoader loader, @NotNull String resourcePath, @NotNull Charset charset) {
         try (InputStream input = loader.getResourceAsStream(resourcePath)) {
             if (input == null)
-                return new IOResult(false, new IOException("Resource \"" + resourcePath + "\" not found"));
+                return new IOResult(new IOException("Resource \"" + resourcePath + "\" not found"));
             return write(file, new String(input.readAllBytes(), charset), charset);
         } catch (IOException e) {
-            return new IOResult(false, e);
+            return new IOResult(e);
         }
     }
 
@@ -158,7 +156,7 @@ public final class FileUtil {
                 return IOResult.SUCCESS;
             }
         } catch (IOException e) {
-            return new IOResult(false, e);
+            return new IOResult(e);
         }
     }
 
@@ -169,13 +167,15 @@ public final class FileUtil {
         }
     }
 
-    public static void completelyDelete(@NotNull File file) {
+    public static IOResult completelyDelete(@NotNull File file) {
         Preconditions.checkArgument(file.exists());
         if (file.isDirectory())
             for (File subFile : Preconditions.checkNotNull(file.listFiles())) {
-                completelyDelete(subFile);
+                IOResult result = completelyDelete(subFile);
+                if (!result.success())
+                    return result;
             }
-        file.delete();
+        return new IOResult(file.delete());
     }
 
     @NotNull
@@ -190,10 +190,10 @@ public final class FileUtil {
             try {
                 return new IOResult(file.createNewFile());
             } catch (IOException e) {
-                return new IOResult(false, e);
+                return new IOResult(e);
             }
         }
-        return IOResult.FAILURE_WITH_NO_EX;
+        return IOResult.FAIL;
     }
 
     @NotNull
@@ -202,7 +202,7 @@ public final class FileUtil {
             String content = new String(source.openConnection().getInputStream().readAllBytes());
             return write(file, content, charset);
         } catch (IOException e) {
-            return new IOResult(false, e);
+            return new IOResult(e);
         }
     }
 
@@ -214,20 +214,14 @@ public final class FileUtil {
     @NotNull
     public static String hash(@NotNull File file, @NotNull String algorithm) {
         try (InputStream input = new BufferedInputStream(new FileInputStream(file))) {
-            switch (algorithm.toUpperCase()) {
-                case "MD2":
-                    return DigestUtils.md2Hex(input);
-                case "MD5":
-                    return DigestUtils.md5Hex(input);
-                case "SHA-1":
-                    return DigestUtils.sha1Hex(input);
-                case "SHA-256":
-                    return DigestUtils.sha256Hex(input);
-                case "SHA-512":
-                    return DigestUtils.sha512Hex(input);
-                default:
-                    throw new IllegalArgumentException();
-            }
+            return switch (algorithm.toUpperCase()) {
+                case "MD2" -> DigestUtils.md2Hex(input);
+                case "MD5" -> DigestUtils.md5Hex(input);
+                case "SHA-1" -> DigestUtils.sha1Hex(input);
+                case "SHA-256" -> DigestUtils.sha256Hex(input);
+                case "SHA-512" -> DigestUtils.sha512Hex(input);
+                default -> throw new IllegalArgumentException();
+            };
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

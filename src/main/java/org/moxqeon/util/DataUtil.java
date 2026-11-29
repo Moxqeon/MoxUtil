@@ -5,7 +5,6 @@ import manifold.ext.rt.api.Extension;
 /**
  * 数据工具对象，提供字节数组反转等基础数据处理能力。
  */
-@Extension
 public final class DataUtil {
     private DataUtil() {
         throw new IllegalStateException();
