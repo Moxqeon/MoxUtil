@@ -3,8 +3,6 @@ package org.moxqeon.util;
 import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import manifold.ext.rt.api.Extension;
-import manifold.ext.rt.api.This;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.moxqeon.MoxUtil;
@@ -24,10 +22,10 @@ import java.util.function.Consumer;
  */
 public final class HttpUtil {
     private HttpUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
-    public static Proxy proxy(@NotNull String proxyAddress) {
+    public static Proxy toProxy(@NotNull String proxyAddress) {
         String[] tmp = proxyAddress.split(":");
         if (tmp.length == 2)
             return new Proxy(Proxy.Type.HTTP, new InetSocketAddress(tmp[0], Integer.parseInt(tmp[1])));

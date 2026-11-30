@@ -13,15 +13,15 @@ import java.io.InputStream;
  */
 public final class StreamUtil {
     private StreamUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
-    public static byte[] readAllBytes(@NotNull InputStream $this, int bufferSize) {
+    public static byte[] readAllBytes(@NotNull InputStream input, int bufferSize) {
         ByteArrayOutputStream byteArrayOutput = new ByteArrayOutputStream();
         byte[] buffer = new byte[bufferSize];
         int len;
         try {
-            while ((len = $this.read(buffer)) != -1)
+            while ((len = input.read(buffer)) != -1)
                 byteArrayOutput.write(buffer, 0, len);
         } catch (IOException e) {
             throw new RuntimeException(e);

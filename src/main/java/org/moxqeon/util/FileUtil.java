@@ -25,7 +25,7 @@ public final class FileUtil {
     public static final File USER_DIR = new File(System.getProperty("user.dir"));
 
     private FileUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     @NotNull

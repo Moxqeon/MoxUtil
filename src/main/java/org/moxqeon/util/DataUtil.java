@@ -7,7 +7,7 @@ import manifold.ext.rt.api.Extension;
  */
 public final class DataUtil {
     private DataUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     public static byte[] reverseBytes(byte[] bytes) {

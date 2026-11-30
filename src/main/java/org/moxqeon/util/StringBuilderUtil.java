@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 public final class StringBuilderUtil {
     private StringBuilderUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     @NotNull

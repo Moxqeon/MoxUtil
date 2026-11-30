@@ -14,7 +14,7 @@ import java.util.List;
  */
 public final class DateFormatUtil {
     private DateFormatUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     private static final List<SimpleDateFormat> customDateFormats = new ArrayList<>();

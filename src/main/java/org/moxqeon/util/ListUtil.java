@@ -12,7 +12,7 @@ import java.util.List;
  */
 public final class ListUtil {
     private ListUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     @NotNull

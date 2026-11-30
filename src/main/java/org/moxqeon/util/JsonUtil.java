@@ -12,7 +12,7 @@ import java.util.function.BiConsumer;
  */
 public final class JsonUtil {
     private JsonUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     private static final Gson PRETTY_PRINTER = new GsonBuilder().setPrettyPrinting().serializeNulls().disableHtmlEscaping().setLenient().create();
@@ -22,37 +22,37 @@ public final class JsonUtil {
     private static Boolean newVersionGson = null;
 
     @NotNull
-    public static String toPrettyString(@NotNull JsonObject $this) {
-        return PRETTY_PRINTER.toJson($this);
+    public static String toPrettyString(@NotNull JsonObject jsonObj) {
+        return PRETTY_PRINTER.toJson(jsonObj);
     }
 
     @NotNull
-    public static JsonObject merge(@NotNull JsonObject $this, @NotNull JsonObject prior) {
+    public static JsonObject merge(@NotNull JsonObject jsonObj, @NotNull JsonObject prior) {
         for (Map.Entry<String, JsonElement> entry : prior.entrySet()) {
-            if (entry.getValue().isJsonObject() && $this.get(entry.getKey()).isJsonObject())
-                $this.add(entry.getKey(), merge($this.getAsJsonObject(entry.getKey()), entry.getValue().getAsJsonObject()));
-            else if (entry.getValue().isJsonArray() && $this.get(entry.getKey()).isJsonArray())
-                $this.getAsJsonArray(entry.getKey()).addAll(entry.getValue().getAsJsonArray());
+            if (entry.getValue().isJsonObject() && jsonObj.get(entry.getKey()).isJsonObject())
+                jsonObj.add(entry.getKey(), merge(jsonObj.getAsJsonObject(entry.getKey()), entry.getValue().getAsJsonObject()));
+            else if (entry.getValue().isJsonArray() && jsonObj.get(entry.getKey()).isJsonArray())
+                jsonObj.getAsJsonArray(entry.getKey()).addAll(entry.getValue().getAsJsonArray());
             else
-                $this.add(entry.getKey(), entry.getValue());
+                jsonObj.add(entry.getKey(), entry.getValue());
         }
-        return $this;
+        return jsonObj;
     }
 
     @NotNull
-    public static JsonObject mergeWithOperation(@NotNull JsonObject $this, @NotNull JsonObject other, @NotNull BiConsumer<JsonObject, JsonObject> consumer) {
-        consumer.accept($this, other);
-        return $this;
+    public static JsonObject mergeWithOperation(@NotNull JsonObject jsonObj, @NotNull JsonObject other, @NotNull BiConsumer<JsonObject, JsonObject> consumer) {
+        consumer.accept(jsonObj, other);
+        return jsonObj;
     }
 
     @NotNull
-    public static Set<String> keys(@NotNull JsonObject $this) {
+    public static Set<String> keys(@NotNull JsonObject jsonObj) {
         if (newVersionGson == null)
             newVersionGson = newVersionGson();
         if (newVersionGson)
-            return $this.keySet();
+            return jsonObj.keySet();
         else {
-            Set<Map.Entry<String, JsonElement>> entrySet = $this.entrySet();
+            Set<Map.Entry<String, JsonElement>> entrySet = jsonObj.entrySet();
             String[] keys = new String[entrySet.size()];
             int i = 0;
             for (Map.Entry<String, JsonElement> entry : entrySet) {

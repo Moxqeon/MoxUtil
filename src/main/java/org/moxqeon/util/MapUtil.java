@@ -14,7 +14,7 @@ import java.util.Map;
  */
 public final class MapUtil {
     private MapUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     @Nullable

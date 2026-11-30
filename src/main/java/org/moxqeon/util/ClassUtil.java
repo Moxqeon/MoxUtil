@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public final class ClassUtil {
     private ClassUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     @NotNull

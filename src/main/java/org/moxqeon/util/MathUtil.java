@@ -14,7 +14,7 @@ import java.util.Random;
 
 public final class MathUtil {
     private MathUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     public static <N extends Number> boolean isInRange(@NotNull N random, @NotNull N min, @NotNull N max) {

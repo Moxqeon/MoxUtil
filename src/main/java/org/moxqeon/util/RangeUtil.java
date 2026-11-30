@@ -1,8 +1,6 @@
 package org.moxqeon.util;
 
 import com.google.common.collect.Range;
-import manifold.ext.rt.api.Extension;
-import manifold.ext.rt.api.This;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
@@ -12,7 +10,7 @@ import java.util.Random;
  */
 public final class RangeUtil {
     private RangeUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     public static int randomInt(@NotNull Range<Integer> range) {

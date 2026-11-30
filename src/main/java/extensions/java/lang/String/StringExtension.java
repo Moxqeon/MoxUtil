@@ -1,8 +1,8 @@
 package extensions.java.lang.String;
 
 import manifold.ext.rt.api.ExtensionSource;
-import org.moxqeon.util.StringUtil;
+import manifold.ext.rt.api.ExtensionSources;
+import org.moxqeon.util.*;
 
-@ExtensionSource(source = StringUtil.class)
-public class StringExtension {
+@ExtensionSources({@ExtensionSource(source = StringUtil.class), @ExtensionSource(source = EncodeUtil.class), @ExtensionSource(source = DateFormatUtil.class), @ExtensionSource(source = HttpUtil.class), @ExtensionSource(source = SystemUtil.class)}) public final class StringExtension {
 }

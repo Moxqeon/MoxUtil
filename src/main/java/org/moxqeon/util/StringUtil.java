@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  */
 public final class StringUtil {
     private StringUtil() {
-        throw new IllegalStateException("Utility class");
+        throw new UnsupportedOperationException("Utility class");
     }
 
     private static String HEX_CHARS = "0123456789abcdef";

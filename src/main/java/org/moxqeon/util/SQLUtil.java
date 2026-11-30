@@ -13,7 +13,7 @@ import java.util.Map;
  */
 public final class SQLUtil {
     private SQLUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     @NotNull

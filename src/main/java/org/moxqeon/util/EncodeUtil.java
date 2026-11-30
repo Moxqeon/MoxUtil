@@ -13,7 +13,7 @@ import java.util.zip.CRC32;
  */
 public final class EncodeUtil {
     private EncodeUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     @NotNull

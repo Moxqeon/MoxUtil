@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public final class PrimitiveUtil {
     private PrimitiveUtil() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("Utility class");
     }
 
     public static Byte[] copy(byte[] bytes) {
