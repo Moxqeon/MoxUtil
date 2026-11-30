@@ -1,6 +1,5 @@
 package org.moxqeon.util;
 
-import manifold.ext.rt.api.Extension;
 import org.jetbrains.annotations.NotNull;
 import org.moxqeon.api.SQLSynthetic;
 import org.moxqeon.api.StringSerializable;
