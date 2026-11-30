@@ -20,7 +20,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21' # 按你的项目需要修改
+          java-version: '17' # 按你的项目需要修改
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
