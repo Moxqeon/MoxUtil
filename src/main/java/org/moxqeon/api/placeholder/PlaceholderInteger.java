@@ -25,6 +25,6 @@ public final class PlaceholderInteger implements Placeholder<Integer> {
     @NotNull
     public Integer get(@Nullable Object... objects) {
         Random random = new Random(System.currentTimeMillis());
-        return exp != null ? MathUtil.nextInt(random, min, max, exp) : MathUtil.nextInt(random, min, max);
+        return exp != null ? MathUtil.nextInt(random, min, max, exp) : random.nextInt( min, max);
     }
 }

@@ -25,6 +25,6 @@ public final class PlaceholderDouble implements Placeholder<Double> {
     @NotNull
     public Double get(@Nullable Object... objects) {
         Random random = new Random(System.currentTimeMillis());
-        return exp != null ? MathUtil.nextDouble(random, min, max, exp) : MathUtil.nextDouble(random, min, max);
+        return exp != null ? random.nextDouble(min, max, exp) : random.nextDouble(min, max);
     }
 }

@@ -22,17 +22,16 @@ public final class ListUtil {
     }
 
     public static boolean containsRandomInt(@NotNull List<String> list) {
-        for (String element : list) {
-            if (StringUtil.containsRandomInt(element))
+        for (String element : list)
+            if (element.containsRandomInt())
                 return true;
-        }
         return false;
     }
 
     public static int count(@NotNull List<String> list, @NotNull String regex) {
         int count = 0;
         for (String element : list)
-            count += StringUtil.count(element, regex);
+            count += element.count(regex);
         return count;
     }
 

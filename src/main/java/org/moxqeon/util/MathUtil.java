@@ -17,44 +17,40 @@ public final class MathUtil {
         throw new IllegalStateException();
     }
 
-    public static <N extends Number> boolean isInRange(@NotNull N $this, @NotNull N min, @NotNull N max) {
-        return Range.closed(min.doubleValue(), max.doubleValue()).contains($this.doubleValue());
+    public static <N extends Number> boolean isInRange(@NotNull N random, @NotNull N min, @NotNull N max) {
+        return Range.closed(min.doubleValue(), max.doubleValue()).contains(random.doubleValue());
     }
 
-    public static int nextInt(@NotNull Random $this, int min, int max) {
-        return $this.nextInt(max - min + 1) + min;
-    }
-
-    public static int nextInt(@NotNull Random $this, int min, int max, int expect) {
+    public static int nextInt(@NotNull Random random, int min, int max, int expect) {
         Preconditions.checkArgument(isInRange(expect, min, max), "Invalid expectation in range");
         if (chance((float) (max - expect) / (max - min)))
-            return $this.nextInt(expect - min + 1) + min;
+            return random.nextInt(min, expect);
         else
-            return $this.nextInt(max - expect + 1) + expect;
+            return random.nextInt(expect, max);
     }
 
-    public static float nextFloat(@NotNull Random $this, float min, float max) {
-        return $this.nextFloat() * (max - min) + min;
+    public static float nextFloat(@NotNull Random random, float min, float max) {
+        return random.nextFloat() * (max - min) + min;
     }
 
-    public static float nextFloat(@NotNull Random $this, float min, float max, float expect) {
+    public static float nextFloat(@NotNull Random random, float min, float max, float expect) {
         Preconditions.checkArgument(isInRange(expect, min, max), "Invalid expectation in range");
         if (chance((max - expect) / (max - min)))
-            return $this.nextFloat() * (expect - min) + min;
+            return random.nextFloat(min, expect);
         else
-            return $this.nextFloat() * (max - expect) + expect;
+            return random.nextFloat(expect, max);
     }
 
-    public static double nextDouble(@NotNull Random $this, double min, double max) {
-        return $this.nextDouble() * (max - min) + min;
+    public static double nextDouble(@NotNull Random random, double min, double max) {
+        return random.nextDouble() * (max - min) + min;
     }
 
-    public static double nextDouble(@NotNull Random $this, double min, double max, double expect) {
+    public static double nextDouble(@NotNull Random random, double min, double max, double expect) {
         Preconditions.checkArgument(isInRange(expect, min, max), "Invalid expectation in range");
         if (chance((max - expect) / (max - min)))
-            return $this.nextDouble() * (expect - min) + min;
+            return random.nextDouble(min, expect);
         else
-            return $this.nextDouble() * (max - expect) + expect;
+            return random.nextDouble(expect, max);
     }
 
     public static double sinWithDegree(double sin) {
@@ -69,38 +65,38 @@ public final class MathUtil {
         return Math.tan(tan / 180.0D * Math.PI);
     }
 
-    public static boolean chance(@NotNull Float $this) {
-        return (Math.random() < $this);
+    public static boolean chance(@NotNull Float chance) {
+        return (Math.random() < chance);
     }
 
-    public static boolean chance(@NotNull Double $this) {
-        return (Math.random() < $this);
+    public static boolean chance(@NotNull Double chance) {
+        return (Math.random() < chance);
     }
 
     public static boolean chance(int chance, int total) {
         return new Random().nextInt(total) < chance;
     }
 
-    public static int floor(@NotNull Float $this) {
-        float f = $this;
+    public static int floor(@NotNull Float aFloat) {
+        float f = aFloat;
         int i = (int) f;
         return (f < i) ? (i - 1) : i;
     }
 
-    public static int ceil(@NotNull Float $this) {
-        float f = $this;
+    public static int ceil(@NotNull Float aFloat) {
+        float f = aFloat;
         int i = (int) f;
         return (i < f) ? (i + 1) : i;
     }
 
-    public static int floor(@NotNull Double $this) {
-        double d = $this;
+    public static int floor(@NotNull Double aDouble) {
+        double d = aDouble;
         int i = (int) d;
         return (d < i) ? (i - 1) : i;
     }
 
-    public static int ceil(@NotNull Double $this) {
-        double d = $this;
+    public static int ceil(@NotNull Double aDouble) {
+        double d = aDouble;
         int i = (int) d;
         return (i < d) ? (i + 1) : i;
     }
