@@ -59,4 +59,8 @@ public class Compound implements Iterable<String> {
         if (value.contains(split)) throw new IllegalArgumentException("Value must not contain the split character");
         list.set(index, value);
     }
+
+    public int size() {
+        return list.size();
+    }
 }
