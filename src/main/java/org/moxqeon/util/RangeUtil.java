@@ -15,39 +15,39 @@ public final class RangeUtil {
         throw new IllegalStateException();
     }
 
-    public static int randomInt(@NotNull Range<Integer> $this) {
-        final int min = $this.lowerEndpoint();
-        final int max = $this.upperEndpoint();
-        return MathUtil.nextInt(new Random(), min, max);
+    public static int randomInt(@NotNull Range<Integer> range) {
+        final int min = range.lowerEndpoint();
+        final int max = range.upperEndpoint();
+        return new Random().nextInt(min, max);
     }
 
-    public static int randomInt(@NotNull Range<Integer> $this, int expect) {
-        final int min = $this.lowerEndpoint();
-        final int max = $this.upperEndpoint();
-        return MathUtil.nextInt(new Random(), min, max, expect);
+    public static int randomInt(@NotNull Range<Integer> range, int expect) {
+        final int min = range.lowerEndpoint();
+        final int max = range.upperEndpoint();
+        return new Random().nextInt(min, max, expect);
     }
 
-    public static float randomFloat(@NotNull Range<Float> $this) {
-        final float min = $this.lowerEndpoint();
-        final float max = $this.upperEndpoint();
-        return MathUtil.nextFloat(new Random(), min, max);
+    public static float randomFloat(@NotNull Range<Float> range) {
+        final float min = range.lowerEndpoint();
+        final float max = range.upperEndpoint();
+        return new Random().nextFloat(min, max);
     }
 
-    public static float randomFloat(@NotNull Range<Float> $this, float expect) {
-        final float min = $this.lowerEndpoint();
-        final float max = $this.upperEndpoint();
-        return MathUtil.nextFloat(new Random(), min, max, expect);
+    public static float randomFloat(@NotNull Range<Float> range, float expect) {
+        final float min = range.lowerEndpoint();
+        final float max = range.upperEndpoint();
+        return new Random().nextFloat(min, max, expect);
     }
 
-    public static double randomDouble(@NotNull Range<Double> $this) {
-        final double min = $this.lowerEndpoint();
-        final double max = $this.upperEndpoint();
-        return MathUtil.nextDouble(new Random(), min, max);
+    public static double randomDouble(@NotNull Range<Double> range) {
+        final double min = range.lowerEndpoint();
+        final double max = range.upperEndpoint();
+        return new Random().nextDouble(min, max);
     }
 
-    public static double randomDouble(@NotNull Range<Double> $this, double expect) {
-        final double min = $this.lowerEndpoint();
-        final double max = $this.upperEndpoint();
-        return MathUtil.nextDouble(new Random(), min, max, expect);
+    public static double randomDouble(@NotNull Range<Double> range, double expect) {
+        final double min = range.lowerEndpoint();
+        final double max = range.upperEndpoint();
+        return new Random().nextDouble(min, max, expect);
     }
 }
