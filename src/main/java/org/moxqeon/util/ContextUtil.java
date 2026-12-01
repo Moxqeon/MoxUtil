@@ -4,7 +4,7 @@ import jdk.dynalink.beans.StaticClass;
 import org.graalvm.polyglot.Context;
 import org.jetbrains.annotations.NotNull;
 
-public class ContextUtil {
+public final class ContextUtil {
     private ContextUtil() {
         throw new UnsupportedOperationException("Utility class");
     }
