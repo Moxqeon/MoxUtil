@@ -31,22 +31,28 @@
 
 ```groovy
 repositories {
-    maven { url "https://maven.aliyun.com/repository/public" }
+    maven {
+        name = "Aliyun"
+        url = "https://maven.aliyun.com/repository/public"
+    }
+    maven {
+        name = "JitPack"
+        url = "https://jitpack.io"
+    }
     mavenCentral()
 }
 
 dependencies {
     // MoxUtil
-    implementation "com.github.Moxqeon:MoxUtil:v1.0.4"
+    implementation("com.github.Moxqeon:MoxUtil:v1.x.x")
 
     // Manifold 运行时（扩展方法依赖）
-    implementation "systems.manifold:manifold-ext-rt:2026.1.16"
-    annotationProcessor "systems.manifold:manifold-ext:2026.1.16"
+    annotationProcessor("systems.manifold:manifold-ext:2026.1.16")
 }
 
 tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
     options.compilerArgs += ["-Xplugin:Manifold"]
-    options.fork = true
 }
 ```
 
@@ -56,7 +62,7 @@ tasks.withType(JavaCompile).configureEach {
 
 ```bash
 # Windows
-./gradlew.bat build
+./gradlew.bat jar
 
 # 发布到本地 Maven 仓库
 ./gradlew.bat publishMavenJavaPublicationToMavenLocal
