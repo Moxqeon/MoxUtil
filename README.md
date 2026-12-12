@@ -1,5 +1,7 @@
 # MoxUtil
 
+[![](https://jitpack.io/v/Moxqeon/MoxUtil.svg)](https://jitpack.io/#Moxqeon/MoxUtil)
+
 一个基于 [Manifold](https://manifold.systems/) 框架的 Java 工具库，为常用类型（`String`、`Random`、`File`、`Range`、`JsonObject`、GraalVM `Context` 等）提供**扩展方法**，并内置大量通用工具类、API 抽象与可选功能模块。
 
 > 项目坐标：`com.github.Moxqeon:MoxUtil`（当前版本 `v1.0.4`）
