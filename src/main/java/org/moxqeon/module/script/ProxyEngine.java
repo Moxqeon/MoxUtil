@@ -3,6 +3,7 @@ package org.moxqeon.module.script;
 import jdk.dynalink.beans.StaticClass;
 import org.graalvm.polyglot.Context;
 import org.graalvm.polyglot.Engine;
+import org.graalvm.polyglot.HostAccess;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -14,12 +15,14 @@ import java.util.Map;
  * @param <T> 用于标识上下文的键类型
  */
 public abstract class ProxyEngine<T> {
-    protected final Engine jsEngine;
+    protected final Engine jsEngine = Engine.create("js");
+    private final HostAccess hostAccess = HostAccess.newBuilder().allowPublicAccess(true).build();
+    protected final Context.Builder builder = Context.newBuilder("js").engine(jsEngine).allowHostAccess(hostAccess).allowHostClassLookup(className -> true);
     protected final Map<String, Object> globalObjects = new HashMap<>();
     protected final Map<T, Context> contexts = new HashMap<>();
 
     public ProxyEngine() {
-        this.jsEngine = Engine.create("js");
+
         globalObjects.put("Tool", JavaScriptTool.class);
         globalObjects.put("engine", this);
     }
@@ -36,7 +39,7 @@ public abstract class ProxyEngine<T> {
     /**
      * 导入类到全局上下文中
      *
-     * @param name    类的名称
+     * @param name      类的名称
      * @param className 类的全限定名
      * @throws ClassNotFoundException 如果类未找到
      */
@@ -51,7 +54,7 @@ public abstract class ProxyEngine<T> {
      * @return 新的上下文
      */
     public Context startContext(@NotNull T key) {
-        Context context = Context.newBuilder("js").engine(jsEngine).build();
+        Context context = builder.build();
         for (Map.Entry<String, Object> entry : globalObjects.entrySet())
             context.getBindings("js").putMember(entry.getKey(), entry.getValue());
         contexts.put(key, context);
@@ -64,7 +67,7 @@ public abstract class ProxyEngine<T> {
      * @return 临时上下文
      */
     public Context createContext() {
-        Context context = Context.newBuilder("js").engine(jsEngine).build();
+        Context context = builder.build();
         for (Map.Entry<String, Object> entry : globalObjects.entrySet())
             context.getBindings("js").putMember(entry.getKey(), entry.getValue());
         return context;
