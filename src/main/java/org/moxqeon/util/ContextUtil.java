@@ -32,7 +32,9 @@ public final class ContextUtil {
         return context.getBindings("js").getMember(valueName);
     }
 
-    public static Function<?, ?> getFunction(@NotNull Context context, @NotNull String functionName) {
+
+    @SuppressWarnings("unchecked")
+    public static <T, R> Function<T, R> getFunction(@NotNull Context context, @NotNull String functionName, @NotNull Class<T> inputType, @NotNull Class<R> outputType) {
         return getValue(context, functionName).as(Function.class);
     }
 }
