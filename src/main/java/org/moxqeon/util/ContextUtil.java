@@ -2,7 +2,10 @@ package org.moxqeon.util;
 
 import jdk.dynalink.beans.StaticClass;
 import org.graalvm.polyglot.Context;
+import org.graalvm.polyglot.Value;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.function.Function;
 
 public final class ContextUtil {
     private ContextUtil() {
@@ -23,5 +26,13 @@ public final class ContextUtil {
 
     public static void importClass(@NotNull Context context, @NotNull String varName, @NotNull String className) throws ClassNotFoundException {
         importClass(context, varName, Class.forName(className));
+    }
+
+    public static Value getValue(@NotNull Context context, @NotNull String valueName) {
+        return context.getBindings("js").getMember(valueName);
+    }
+
+    public static Function<?, ?> getFunction(@NotNull Context context, @NotNull String functionName) {
+        return getValue(context, functionName).as(Function.class);
     }
 }
