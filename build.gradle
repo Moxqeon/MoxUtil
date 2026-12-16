@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.github.Moxqeon"
-version = "1.2.2"
+version = "1.3.0"
 
 repositories {
     maven {
@@ -24,9 +24,8 @@ dependencies {
 
     api("commons-codec:commons-codec:1.23.0")
     api("net.objecthunter:exp4j:0.4.8")
-    api("org.graalvm.polyglot:polyglot:25.0.2")
-    api("org.graalvm.polyglot:js:25.0.2")
     api("org.ow2.asm:asm:9.11.1")
+    implementation("org.openjdk.nashorn:nashorn-core:15.7")
 
     compileOnly("com.google.guava:guava:33.8.0-jre")
     compileOnly("com.google.code.gson:gson:2.10.1")
