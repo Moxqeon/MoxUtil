@@ -1,40 +1,50 @@
 package org.moxqeon.util;
 
-import jdk.dynalink.beans.StaticClass;
-import org.graalvm.polyglot.Context;
-import org.graalvm.polyglot.Value;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.moxqeon.module.script.JavaScriptFunction;
+import org.openjdk.nashorn.api.scripting.ScriptObjectMirror;
+import org.openjdk.nashorn.internal.runtime.Undefined;
 
-import java.util.function.Function;
+import javax.script.ScriptContext;
 
 public final class ContextUtil {
     private ContextUtil() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static void importObject(@NotNull Context context, @NotNull String varName, @NotNull Object value) {
-        context.getBindings("js").putMember(varName, value);
+    @Nullable public static <T> T get(@NotNull ScriptContext context, @NotNull String varName) {
+        Object engineVar = context.getBindings(ScriptContext.ENGINE_SCOPE).get(varName);
+        if (engineVar instanceof Undefined) {
+            Object globalVar = context.getBindings(ScriptContext.ENGINE_SCOPE).get(varName);
+            if (globalVar instanceof Undefined) return null;
+            return globalVar.cast();
+        }
+        return engineVar.cast();
     }
 
-    public static void importClass(@NotNull Context context, @NotNull Class<?> clazz) {
-        importClass(context, clazz.getSimpleName(), clazz);
+    @Nullable public static <T> T get(@NotNull ScriptContext context, @NotNull String varName, @NotNull Class<T> type) {
+        Object engineVar = context.getBindings(ScriptContext.ENGINE_SCOPE).get(varName);
+        if (engineVar instanceof Undefined) {
+            Object globalVar = context.getBindings(ScriptContext.ENGINE_SCOPE).get(varName);
+            if (globalVar instanceof Undefined) return null;
+            return globalVar.castAs(type);
+        }
+        return engineVar.castAs(type);
     }
 
-    public static void importClass(@NotNull Context context, @NotNull String className, @NotNull Class<?> clazz) {
-        importObject(context, className, StaticClass.forClass(clazz));
+    @NotNull public static <T> T getOrDefault(@NotNull ScriptContext context, @NotNull String varName, @NotNull T defaultValue) {
+        T result = get(context, varName);
+        return result != null ? result : defaultValue;
     }
 
-    public static void importClass(@NotNull Context context, @NotNull String varName, @NotNull String className) throws ClassNotFoundException {
-        importClass(context, varName, Class.forName(className));
+    @NotNull public static <T> T getOrDefault(@NotNull ScriptContext context, @NotNull String varName, @NotNull Class<T> type, @NotNull T defaultValue) {
+        T result = get(context, varName, type);
+        return result != null ? result : defaultValue;
     }
 
-    public static Value getValue(@NotNull Context context, @NotNull String valueName) {
-        return context.getBindings("js").getMember(valueName);
-    }
-
-
-    @SuppressWarnings("unchecked")
-    public static <T, R> Function<T, R> getFunction(@NotNull Context context, @NotNull String functionName, @NotNull Class<T> inputType, @NotNull Class<R> outputType) {
-        return getValue(context, functionName).as(Function.class);
+    @Nullable public static JavaScriptFunction getFunction(@NotNull ScriptContext context, @NotNull String functionName) {
+        ScriptObjectMirror functionObj = get(context, functionName, ScriptObjectMirror.class);
+        return functionObj != null ? new JavaScriptFunction(functionObj) : null;
     }
 }

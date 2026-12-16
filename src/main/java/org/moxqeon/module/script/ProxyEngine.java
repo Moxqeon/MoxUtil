@@ -1,12 +1,21 @@
 package org.moxqeon.module.script;
 
+import com.google.common.base.Preconditions;
 import jdk.dynalink.beans.StaticClass;
-import org.graalvm.polyglot.Context;
-import org.graalvm.polyglot.Engine;
-import org.graalvm.polyglot.HostAccess;
 import org.jetbrains.annotations.NotNull;
+import org.moxqeon.MoxUtil;
+import org.openjdk.nashorn.api.scripting.NashornScriptEngine;
+import org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory;
 
-import java.util.HashMap;
+import javax.script.ScriptContext;
+import javax.script.ScriptException;
+import javax.script.SimpleBindings;
+import javax.script.SimpleScriptContext;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -15,16 +24,21 @@ import java.util.Map;
  * @param <T> 用于标识上下文的键类型
  */
 public abstract class ProxyEngine<T> {
-    protected final Engine jsEngine = Engine.create("js");
-    private final HostAccess hostAccess = HostAccess.newBuilder().allowPublicAccess(true).build();
-    protected final Context.Builder builder = Context.newBuilder("js").engine(jsEngine).allowHostAccess(hostAccess).allowHostClassLookup(className -> true);
-    protected final Map<String, Object> globalObjects = new HashMap<>();
-    protected final Map<T, Context> contexts = new HashMap<>();
+    protected final ClassLoader loader;
+    protected final NashornScriptEngine engine;
+    protected final Map<T, ScriptContext> contexts;
+
+    public ProxyEngine(@NotNull Class<?> clazz) {
+        loader = clazz.getClassLoader();
+        engine = (NashornScriptEngine) new NashornScriptEngineFactory().getScriptEngine(clazz.getClassLoader());
+        engine.setBindings(new SimpleBindings(), ScriptContext.GLOBAL_SCOPE);
+        importClass("Tool", JavaScriptTool.class);
+        importGlobalObject("engine", this);
+        contexts = new LinkedHashMap<>();
+    }
 
     public ProxyEngine() {
-
-        globalObjects.put("Tool", JavaScriptTool.class);
-        globalObjects.put("engine", this);
+        this(MoxUtil.class);
     }
 
     /**
@@ -33,7 +47,7 @@ public abstract class ProxyEngine<T> {
      * @param clazz 要导入的类
      */
     public void importClass(@NotNull Class<?> clazz) {
-        globalObjects.put(clazz.getSimpleName(), StaticClass.forClass(clazz));
+        engine.getBindings(ScriptContext.GLOBAL_SCOPE).put(clazz.getSimpleName(), StaticClass.forClass(clazz));
     }
 
     /**
@@ -44,55 +58,49 @@ public abstract class ProxyEngine<T> {
      * @throws ClassNotFoundException 如果类未找到
      */
     public void importClass(@NotNull String name, @NotNull String className) throws ClassNotFoundException {
-        globalObjects.put(name, StaticClass.forClass(Class.forName(className)));
+        engine.getBindings(ScriptContext.GLOBAL_SCOPE).put(name, StaticClass.forClass(Class.forName(className, false, loader)));
     }
 
-    /**
-     * 创建一个可持续的上下文
-     *
-     * @param key 上下文的关联键
-     * @return 新的上下文
-     */
-    public Context startContext(@NotNull T key) {
-        Context context = builder.build();
-        for (Map.Entry<String, Object> entry : globalObjects.entrySet())
-            context.getBindings("js").putMember(entry.getKey(), entry.getValue());
-        contexts.put(key, context);
-        return context;
+    public void importClass(@NotNull String name, @NotNull Class<?> clazz) {
+        engine.getBindings(ScriptContext.GLOBAL_SCOPE).put(name, StaticClass.forClass(clazz));
     }
 
-    /**
-     * 创建临时的上下文
-     *
-     * @return 临时上下文
-     */
-    public Context createContext() {
-        Context context = builder.build();
-        for (Map.Entry<String, Object> entry : globalObjects.entrySet())
-            context.getBindings("js").putMember(entry.getKey(), entry.getValue());
-        return context;
+    public void importClass(@NotNull Map<String, String> importMap) throws ClassNotFoundException {
+        for (Map.Entry<String, String> entry : importMap.entrySet()) {
+            importClass(entry.getKey(), entry.getValue());
+        }
     }
 
-    /**
-     * 关闭上下文
-     *
-     * @param key   上下文的关联键
-     * @param force 是否停止任务并强制关闭
-     */
-    public void stopContext(@NotNull T key, boolean force) {
-        Context context = contexts.get(key);
-        context.close(force);
+    public void importGlobalObject(@NotNull String name, @NotNull Object value) {
+        engine.getBindings(ScriptContext.GLOBAL_SCOPE).put(name, value);
+    }
+
+    public void runScript(@NotNull ScriptContext context, @NotNull File jsFile) {
+        Preconditions.checkArgument(jsFile.getName().endsWith(".js"));
+        try {
+            engine.compile(new FileReader(jsFile, StandardCharsets.UTF_8)).eval(context);
+        } catch (ScriptException | IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+    public void runScript(@NotNull T key, @NotNull File jsFile) {
+        runScript(getOrCreateContext(key), jsFile);
+    }
+
+    public ScriptContext getOrCreateContext(@NotNull T key) {
+        return contexts.containsKey(key) ? contexts.get(key) : createContext(key);
+    }
+
+    public void discardContext(@NotNull T key) {
         contexts.remove(key);
     }
 
-    /**
-     * 获取上下文
-     *
-     * @param key 上下文的关联键
-     * @return 上下
-     */
-    @NotNull public Context get(@NotNull T key) {
-        return contexts.get(key);
+    protected ScriptContext createContext(@NotNull T key) {
+        ScriptContext context = new SimpleScriptContext();
+        context.setBindings(engine.createBindings(), ScriptContext.ENGINE_SCOPE);
+        context.setBindings(engine.getContext().getBindings(ScriptContext.GLOBAL_SCOPE), ScriptContext.GLOBAL_SCOPE);
+        return context;
     }
-
 }
