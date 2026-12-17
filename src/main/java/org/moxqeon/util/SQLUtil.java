@@ -1,12 +1,16 @@
 package org.moxqeon.util;
 
+import manifold.util.ReflectUtil;
 import org.jetbrains.annotations.NotNull;
 import org.moxqeon.api.SQLSynthetic;
 import org.moxqeon.api.StringSerializable;
 import org.moxqeon.module.reflect.Reflect;
 
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * SQL 语句生成工具类，根据类结构生成建表、插入、查询等 SQL 语句。
@@ -19,34 +23,19 @@ public final class SQLUtil {
     @NotNull
     public static String sqliteCreateTable(@NotNull Class<?> clazz, @NotNull String primaryKey) {
         StringBuilder fields = new StringBuilder();
-        for (Map.Entry<String, Field> fieldEntry : Reflect.getNonStaticFields(clazz).entrySet()) {
-            if (fieldEntry.getValue().isAnnotationPresent(SQLSynthetic.class)) continue;
-            String fieldName = fieldEntry.getKey();
-            String fieldType = fieldEntry.getValue().getType().getSimpleName();
-            String type;
-            switch (fieldType) {
-                case "String":
-                    type = "VARCHAR(256)";
-                    break;
-                case "Integer":
-                case "int":
-                case "Long":
-                case "long":
-                    type = "INTEGER";
-                    break;
-                case "Double":
-                case "double":
-                case "Float":
-                case "float":
-                    type = "REAL";
-                    break;
-                case "Boolean":
-                case "boolean":
-                    type = "BOOLEAN";
-                    break;
-                default:
-                    throw new RuntimeException("Invalid field type");
-            }
+        List<ReflectUtil.FieldRef> fieldRefs = ReflectUtil.fields(clazz, ReflectUtil.FieldRef::isStatic);
+        for (ReflectUtil.FieldRef fieldRef : fieldRefs) {
+            Field field = fieldRef.getField();
+            if (field.isAnnotationPresent(SQLSynthetic.class)) continue;
+            String fieldName = field.getName();
+            String fieldType = field.getType().getSimpleName();
+            String type = switch (fieldType) {
+                case "String" -> "VARCHAR(256)";
+                case "Integer", "int", "Long", "long" -> "INTEGER";
+                case "Double", "double", "Float", "float" -> "REAL";
+                case "Boolean", "boolean" -> "BOOLEAN";
+                default -> throw new RuntimeException("Invalid field type");
+            };
             if (primaryKey.equals(fieldName)) {
                 fields.append(StringUtil.camelToSnake(fieldName)).append(' ').append(type).append(" PRIMARY KEY, ");
             } else {
