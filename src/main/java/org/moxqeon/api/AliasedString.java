@@ -2,6 +2,7 @@ package org.moxqeon.api;
 
 import com.google.common.collect.Sets;
 import org.jetbrains.annotations.NotNull;
+import org.moxqeon.api.serialize.StringSerializable;
 
 import java.util.Collection;
 import java.util.Set;

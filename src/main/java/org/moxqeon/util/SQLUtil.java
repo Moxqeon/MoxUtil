@@ -3,14 +3,12 @@ package org.moxqeon.util;
 import manifold.util.ReflectUtil;
 import org.jetbrains.annotations.NotNull;
 import org.moxqeon.api.SQLSynthetic;
-import org.moxqeon.api.StringSerializable;
+import org.moxqeon.api.serialize.StringSerializable;
 import org.moxqeon.module.reflect.Reflect;
 
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.function.Predicate;
 
 /**
  * SQL 语句生成工具类，根据类结构生成建表、插入、查询等 SQL 语句。
