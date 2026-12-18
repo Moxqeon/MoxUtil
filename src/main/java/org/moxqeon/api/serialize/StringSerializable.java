@@ -1,6 +1,6 @@
 package org.moxqeon.api.serialize;
 
-import org.moxqeon.module.reflect.Reflect;
+import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -13,7 +13,7 @@ import java.util.Map;
 public interface StringSerializable {
     Map<Class<?>, Method> METHOD_CACHE = new HashMap<>();
 
-    String serialize();
+    @NotNull String serialize();
 
     static <T> T deserialize(String s, Class<T> tClass) {
         try {
