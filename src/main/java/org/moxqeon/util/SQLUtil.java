@@ -4,11 +4,11 @@ import manifold.util.ReflectUtil;
 import org.jetbrains.annotations.NotNull;
 import org.moxqeon.api.SQLSynthetic;
 import org.moxqeon.api.serialize.StringSerializable;
-import org.moxqeon.module.reflect.Reflect;
 
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * SQL 语句生成工具类，根据类结构生成建表、插入、查询等 SQL 语句。
@@ -21,7 +21,7 @@ public final class SQLUtil {
     @NotNull
     public static String sqliteCreateTable(@NotNull Class<?> clazz, @NotNull String primaryKey) {
         StringBuilder fields = new StringBuilder();
-        List<ReflectUtil.FieldRef> fieldRefs = ReflectUtil.fields(clazz, ReflectUtil.FieldRef::isStatic);
+        List<ReflectUtil.FieldRef> fieldRefs = ReflectUtil.fields(clazz, (Predicate<ReflectUtil.FieldRef>) fieldRef -> !fieldRef.isStatic());
         for (ReflectUtil.FieldRef fieldRef : fieldRefs) {
             Field field = fieldRef.getField();
             if (field.isAnnotationPresent(SQLSynthetic.class)) continue;
@@ -45,13 +45,15 @@ public final class SQLUtil {
     }
 
     @NotNull
-    public static String sqliteInsert(@NotNull Object any) {
-        Class<?> tClass = any.getClass();
+    public static String sqliteInsert(@NotNull Object obj) {
+        Class<?> tClass = obj.getClass();
         StringBuilder fields = new StringBuilder();
-        for (Field field : Reflect.getNonStaticFields(tClass).values()) {
+        List<ReflectUtil.LiveFieldRef> fieldRefs = ReflectUtil.fields(obj, fieldRef -> !fieldRef.isStatic());
+        for (ReflectUtil.LiveFieldRef fieldRef : fieldRefs) {
+            Field field = fieldRef.getField();
             if (field.isAnnotationPresent(SQLSynthetic.class)) continue;
             if ("String".equals(field.getType().getSimpleName())) {
-                fields.append('"').append(Reflect.<Object>getFieldValue(any, field)).append("\", ");
+                fields.append("\"").append(fieldRef.get()).append("\", ");
             }
         }
         return "INSERT OR REPLACE INTO " + StringUtil.camelToSnake(tClass.getSimpleName()) +
