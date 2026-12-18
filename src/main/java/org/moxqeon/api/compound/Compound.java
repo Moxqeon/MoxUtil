@@ -1,6 +1,5 @@
 package org.moxqeon.api.compound;
 
-import manifold.ext.props.rt.api.var;
 import org.jetbrains.annotations.NotNull;
 import org.moxqeon.api.serialize.StringSerializable;
 
@@ -11,7 +10,7 @@ import java.util.*;
  */
 public class Compound implements Iterable<String>, StringSerializable {
     public static final String DEFAULT_SPLIT = "!";
-    @var String split = DEFAULT_SPLIT;
+    private String split = DEFAULT_SPLIT;
 
     protected final List<String> list;
 
@@ -66,11 +65,19 @@ public class Compound implements Iterable<String>, StringSerializable {
         list.set(index, value);
     }
 
+    public void setSplit(@NotNull String split) {
+        this.split = split;
+    }
+
+    public @NotNull String getSplit() {
+        return split;
+    }
+
     public int size() {
         return list.size();
     }
 
-    @Override public String serialize() {
+    @Override public @NotNull String serialize() {
         StringJoiner joiner = new StringJoiner(DEFAULT_SPLIT);
         for (String string : list) joiner.add(string);
         return joiner.toString();
