@@ -1,4 +1,4 @@
-package org.moxqeon.api;
+package org.moxqeon.api.serialize;
 
 import org.moxqeon.module.reflect.Reflect;
 
@@ -19,17 +19,12 @@ public interface StringSerializable {
         try {
             Method deserialize;
             if (METHOD_CACHE.containsKey(tClass)) deserialize = METHOD_CACHE.get(tClass);
-            else deserialize = tClass.getDeclaredMethod("deserialize", String.class);
-            return Reflect.cast(deserialize.invoke(null, s), tClass);
+            else {
+                deserialize = tClass.getDeclaredMethod("deserialize", String.class);
+                METHOD_CACHE.put(tClass, deserialize);
+            }
+            return deserialize.invoke(null, s).castAs(tClass);
         } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    static void add(Class<?> clazz) {
-        try {
-            METHOD_CACHE.put(clazz, Reflect.getMethodExact(clazz, "deserialize", String.class));
-        } catch (NoSuchMethodException e) {
             throw new RuntimeException(e);
         }
     }
