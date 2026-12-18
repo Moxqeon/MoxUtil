@@ -1,17 +1,23 @@
 package org.moxqeon.api.compound;
 
+import manifold.ext.props.rt.api.var;
 import org.jetbrains.annotations.NotNull;
+import org.moxqeon.api.serialize.StringSerializable;
 
 import java.util.*;
 
 /**
  * 可拆分的字符串列表，既能作为列表使用，也能按分隔符序列化。
  */
-public class Compound implements Iterable<String> {
+public class Compound implements Iterable<String>, StringSerializable {
     public static final String DEFAULT_SPLIT = "!";
-    private String split = DEFAULT_SPLIT;
+    @var String split = DEFAULT_SPLIT;
 
     protected final List<String> list;
+
+    public static Compound deserialize(@NotNull String compound) {
+        return new Compound(compound);
+    }
 
     public Compound(@NotNull List<String> list) {
         this.list = list;
@@ -62,5 +68,11 @@ public class Compound implements Iterable<String> {
 
     public int size() {
         return list.size();
+    }
+
+    @Override public String serialize() {
+        StringJoiner joiner = new StringJoiner(DEFAULT_SPLIT);
+        for (String string : list) joiner.add(string);
+        return joiner.toString();
     }
 }
