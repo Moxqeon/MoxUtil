@@ -60,6 +60,27 @@ public final class HttpUtil {
         }
     }
 
+    public static byte[] getResponse(@NotNull String url) {
+        return getResponse(url, null, null);
+    }
+
+    public static byte[] getResponse(@NotNull String url, @Nullable Proxy proxy) {
+        return getResponse(url, proxy, null);
+    }
+
+    public static byte[] getResponse(@NotNull String url, @NotNull Map<String, String> header) {
+        return getResponse(url, null, header);
+    }
+
+    public static byte[] getResponse(@NotNull String url, @Nullable Proxy proxy, @Nullable Map<String, String> header) {
+        HttpURLConnection connection = getRequest(url, proxy, header);
+        try (InputStream input = connection.getInputStream()) {
+            return input.readAllBytes();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     @Nullable
     public static JsonObject getJsonResponse(@NotNull String url, @Nullable Proxy proxy, @Nullable Map<String, String> header, @Nullable Charset charset, @Nullable Consumer<IOException> handle) {
         if (header != null)
