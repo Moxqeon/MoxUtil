@@ -43,6 +43,7 @@ tasks {
     }
     javadoc {
         options.encoding = "UTF-8"
+        exclude("extensions")
     }
 }
 
