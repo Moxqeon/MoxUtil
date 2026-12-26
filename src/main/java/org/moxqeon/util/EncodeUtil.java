@@ -1,10 +1,13 @@
 package org.moxqeon.util;
 
-import manifold.ext.rt.api.This;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.jetbrains.annotations.NotNull;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import java.util.zip.CRC32;
 
@@ -67,11 +70,25 @@ public final class EncodeUtil {
         return Long.toHexString(crc32.getValue());
     }
 
-    public static boolean checkCRC32(byte[] check, @NotNull String hex) {
+    public static boolean checkHex(byte[] check, @NotNull String hex) {
         return bytesToHex(check).equals(hex);
     }
 
     public static byte[] longToByteHex(long value) {
         return hexToBytes(Long.toHexString(value));
+    }
+
+    public static byte[] hmacSha256(byte[] secret,  byte[] sth) {
+        try{
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(secret, "HmacSHA256"));
+            return mac.doFinal(sth);
+        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static String hmacSha256Hex(@NotNull String secret, @NotNull String sth) {
+        return bytesToHex(hmacSha256(secret.getBytes(StandardCharsets.UTF_8), sth.getBytes(StandardCharsets.UTF_8)));
     }
 }
