@@ -3,17 +3,7 @@
 [![](https://jitpack.io/v/Moxqeon/MoxUtil.svg)](https://jitpack.io/#Moxqeon/MoxUtil)
 [![Javadoc](https://img.shields.io/badge/Javadoc-online-brightgreen)](https://moxqeon.github.io/MoxUtil/javadoc)
 
-一个基于 [Manifold](https://manifold.systems/) 框架的 Java 工具库，为常用类型（`String`、`Random`、`File`、`Range`、`JsonObject`、GraalVM `Context` 等）提供**扩展方法**，并内置大量通用工具类、API 抽象与可选功能模块。
-
----
-
-## 特性
-
-- **Manifold 扩展方法**：以 `xxx.method()` 的链式风格调用工具方法，无需再写 `StringUtil.xxx(str)`。
-- **丰富的工具类**：字符串、文件、数学、JSON、HTTP、编码、SQL、日期、反射等开箱即用。
-- **通用 API 抽象**：占位符、条件判定、复合字符串、上下文（Context）、字节码生成等。
-- **可选功能模块**：加权随机、GraalVM JavaScript 引擎封装、ZIP 流式压缩、SQLite 建表语句生成、Logback 日志修复。
-- **低耦合依赖**：第三方依赖尽可能以 `compileOnly`/`api` 区分，方便按需引入。
+一个基于 [Manifold](https://manifold.systems/) 的 Java 工具库。它把常用工具方法以**扩展方法**的形式挂载到 `String`、`Object`、`Random`、`File`、`Map`、`Range`、`JsonObject` 等标准类型上，让你能用 `value.method()` 的链式风格编写代码，而无需再写 `StringUtil.xxx(str)`。同时内置了字符串、文件、JSON、HTTP、编码、SQL、日期、反射等工具类，以及占位符、条件判定、上下文、加权随机、脚本引擎等封装。
 
 ---
 
@@ -22,13 +12,15 @@
 | 项目 | 版本 |
 | --- | --- |
 | Java | 17+（使用 Toolchain） |
-| Gradle | 8.14.5（自带 Wrapper） |
+| Gradle | 8.14.5（仓库自带 Wrapper） |
 
 ---
 
 ## 快速开始
 
-### 添加依赖
+### 引入依赖
+
+MoxUtil 通过 [JitPack](https://jitpack.io/#Moxqeon/MoxUtil) 分发。扩展方法依赖 Manifold 的编译期注解处理器，需在编译配置中加入 `-Xplugin:Manifold`：
 
 ```groovy
 repositories {
@@ -45,9 +37,12 @@ repositories {
 
 dependencies {
     // MoxUtil
-    implementation("com.github.Moxqeon:MoxUtil:v1.x.x")
+    implementation("com.github.Moxqeon:MoxUtil:1.x.x")
 
     // Manifold 运行时（扩展方法依赖）
+
+    annotationProcessor("systems.manifold:manifold-props:2026.1.16")
+    annotationProcessor("systems.manifold:manifold-strings:2026.1.16")
     annotationProcessor("systems.manifold:manifold-ext:2026.1.16")
 }
 
@@ -75,37 +70,43 @@ tasks.withType(JavaCompile).configureEach {
 
 ```
 src/main/java/
-├── org/moxqeon/
-│   ├── MoxUtil.java                  # 日志门面
-│   ├── util/                         # 工具类
-│   ├── api/                          # 通用 API 抽象
-│   │   ├── asm/                      # ASM 字节码生成
-│   │   ├── compound/                 # 复合字符串
-│   │   ├── condition/                # 条件判定
-│   │   ├── context/                  # 上下文
-│   │   └── placeholder/              # 占位符
-│   ├── module/                       # 功能模块
-│   │   ├── math/                     # 随机与权重
-│   │   ├── reflect/                  # 反射
-│   │   ├── script/                   # JavaScript 引擎
-│   │   ├── sql/                      # SQL 类型
-│   │   └── zip/                      # ZIP 压缩
-│   └── slf4j/fix/                    # Logback 修复
-└── extensions/                       # Manifold 扩展方法定义
-    ├── java/lang/String/
-    ├── java/lang/Runnable/
-    ├── java/util/Random/
-    ├── java/io/File/
-    ├── com/google/common/collect/Range/
-    ├── com/google/gson/JsonObject/
-    └── org/graalvm/polyglot/Context/
+├── extensions/                          # Manifold 扩展方法定义
+│   ├── java/
+│   │   ├── lang/
+│   │   │   ├── Object/                  # ObjectExtension
+│   │   │   ├── Runnable/                # RunnableExtension
+│   │   │   └── String/                  # String / System / Http / Encode / DateFormat
+│   │   ├── util/
+│   │   │   ├── Map/                     # MapExtension
+│   │   │   └── Random/                  # RandomExtension
+│   │   └── io/File/                     # FileExtension
+│   ├── com/google/
+│   │   ├── common/collect/Range/        # RangeExtension
+│   │   └── gson/JsonObject/             # JsonObjectExtension
+│   └── javax/script/ScriptContext/      # ScriptContextExtension
+└── org/moxqeon/
+    ├── MoxUtil.java                     # 日志门面
+    ├── util/                            # 工具类
+    ├── api/                             # 通用 API 抽象
+    │   ├── asm/                         # ASM 字节码生成
+    │   ├── compound/                    # 复合字符串
+    │   ├── condition/                   # 条件判定
+    │   ├── context/                     # 上下文
+    │   ├── placeholder/                 # 占位符
+    │   └── serialize/                   # 字符串序列化
+    ├── module/                          # 功能模块
+    │   ├── math/                        # 随机与权重
+    │   ├── script/                      # JavaScript 引擎
+    │   ├── sql/                         # SQL 类型
+    │   └── zip/                         # ZIP 压缩
+    └── slf4j/fix/                       # Logback 修复
 ```
 
 ---
 
 ## 扩展方法
 
-扩展方法通过 Manifold 的 `@ExtensionSource` 将工具类中的静态方法“挂载”到目标类型上，第一个参数即为接收者（`this`）。
+扩展方法通过 Manifold 的 `@ExtensionSource`（或 `@Extension` + `@This`）把工具类中的静态方法“挂载”到目标类型上，第一个参数即接收者（`this`）。
 
 | 扩展目标 | 扩展类 | 来源工具类 |
 | --- | --- | --- |
@@ -114,12 +115,14 @@ src/main/java/
 | `java.lang.String` | `HttpExtension` | `HttpUtil` |
 | `java.lang.String` | `EncodeExtension` | `EncodeUtil` |
 | `java.lang.String` | `DateFormatExtension` | `DateFormatUtil` |
-| `java.util.Random` | `RandomExtension` | `MathUtil` |
-| `java.io.File` | `FileExtension` | `FileUtil` |
+| `java.lang.Object` | `ObjectExtension` | 内置 `castAs` / `cast` |
 | `java.lang.Runnable` | `RunnableExtension` | `SystemUtil` |
+| `java.io.File` | `FileExtension` | `FileUtil` |
+| `java.util.Random` | `RandomExtension` | `MathUtil` |
+| `java.util.Map` | `MapExtension` | `MapUtil` |
 | `com.google.common.collect.Range` | `RangeExtension` | `RangeUtil` |
 | `com.google.gson.JsonObject` | `JsonObjectExtension` | `JsonUtil` |
-| `org.graalvm.polyglot.Context` | `ContextExtension` | `ContextUtil` |
+| `javax.script.ScriptContext` | `ScriptContextExtension` | `ContextUtil` |
 
 ### 示例
 
@@ -130,19 +133,27 @@ src/main/java/
 "abc123".isLong();                    // true
 "hello".find("l+");                   // ["ll"]
 "<random:1~10>".replaceRandomInt();   // 将占位符替换为 [1,10) 随机整数
-"#FF0000".parseHex();                 // 16711680
+"FF0000".parseHex();                  // 16711680
 "hello".hash("MD5");                  // MD5 摘要
-"hello".toJson();                     // 解析为 JsonObject
+"{\"a\":1}".toJson();                 // 解析为 JsonObject
+
+// —— Object 扩展（ObjectExtension）——
+obj.castAs(SomeClass.class);          // 类型安全的转换（null 安全）
+obj.cast();                // 泛型强转
 
 // —— Random 扩展（MathUtil）——
 Random random = new Random();
-random.nextInt(1, 10);                // [1,10) 随机整数
 random.nextInt(1, 10, 5);             // 带期望值的随机整数
 random.nextDouble(0.0, 1.0);          // [0,1) 随机浮点
+random.nextFloat(0.0f, 1.0f);         // [0,1) 随机浮点
 
 // —— File 扩展（FileUtil）——
 new File("test.txt").content();       // 读取文本内容
 new File("test.txt").write("hi");     // 写入文本
+
+// —— Map 扩展（MapUtil）——
+map.get("key", String.class);                    // 类型安全的取值
+map.getOrDefault("key", String.class, "default");
 
 // —— Range 扩展（RangeUtil）——
 Range.closed(1, 10).randomInt();      // 区间内随机整数
@@ -150,8 +161,10 @@ Range.closed(1, 10).randomInt();      // 区间内随机整数
 // —— JsonObject 扩展（JsonUtil）——
 jsonObject.toPrettyString();          // 美化输出
 
-// —— GraalVM Context 扩展（ContextUtil）——
-context.importClass(SomeClass.class); // 导入类到 JS 上下文
+// —— ScriptContext 扩展（ContextUtil）——
+context.get("varName");                    // 从脚本上下文取值（类型强转）
+context.get("varName", SomeClass.class);   // 从脚本上下文取值（类型安全）
+context.getFunction("fun").invoke(args);    // 调用脚本函数
 ```
 
 ---
@@ -164,8 +177,8 @@ context.importClass(SomeClass.class); // 导入类到 JS 上下文
 | `MathUtil` | 范围判断、随机数（可带期望值）、三角函数（角度制）、概率、取整、夹取 |
 | `FileUtil` | 文件/目录读写、复制、下载、哈希、递归遍历、清空删除、文件选择 |
 | `JsonUtil` | Gson 封装、JSON 解析、合并、美化输出、键集合 |
-| `HttpUtil` | GET/POST 请求、代理、JSON 响应解析、本地 HTTP 服务、表单编码 |
-| `EncodeUtil` | Base64、十六进制转换、MD5/SHA/CRC32 摘要 |
+| `HttpUtil` | GET/POST 请求、代理、JSON 响应解析、本地 HTTP 服务 |
+| `EncodeUtil` | Base64、十六进制转换、MD5/SHA/CRC32/HmacSHA256 摘要 |
 | `ListUtil` | 列表随机占位替换、统计、转换、类型安全取值 |
 | `MapUtil` | Map 类型安全取值、汇总、求和 |
 | `RangeUtil` | 区间（Guava `Range`）随机取值 |
@@ -173,12 +186,13 @@ context.importClass(SomeClass.class); // 导入类到 JS 上下文
 | `SQLUtil` | 根据类结构生成 SQLite 建表/插入/查询语句 |
 | `SystemUtil` | 系统命令执行、线程休眠、简单异步运行 |
 | `PrimitiveUtil` | 基本类型数组与包装类型数组互转 |
-| `ClassUtil` | 类名格式转换（`.` ↔ `/`） |
+| `ClassUtil` | 类名格式转换（`.` → `/`） |
 | `EnumUtil` | 反射获取枚举全部名称 |
 | `DataUtil` | 字节数组反转 |
 | `StreamUtil` | 按缓冲区读取输入流 |
 | `StringBuilderUtil` | 字符串首尾包裹 |
-| `ContextUtil` | GraalVM Context 导入对象/类 |
+| `ZipUtil` | 字节数组的 deflate 压缩 / inflate 解压 |
+| `ContextUtil` | ScriptContext 取值与脚本函数封装 |
 
 ---
 
@@ -186,12 +200,11 @@ context.importClass(SomeClass.class); // 导入类到 JS 上下文
 
 ### 占位符 `api.placeholder`
 
-统一的占位符抽象，可根据字符串自动解析出对应的实现：
+统一的占位符抽象，可根据字符串自动解析出对应实现：
 
 ```java
-Placeholder<?> p = Placeholder.fromString("int;1;10");   // 区间随机整数
-Placeholder<?> p2 = Placeholder.fromString("hello {}");   // 格式化字符串
-Object value = p.get();                                  // 生成结果
+Placeholder<?> p  = Placeholder.fromString("int;1;10;5");    // 区间随机整数（带期望值）
+Placeholder<?> p2 = Placeholder.fromString("double;0;1;0.5");  // 区间随机浮点（带期望值）
 ```
 
 | 类 | 说明 |
@@ -244,19 +257,22 @@ CompletableFuture<Boolean> result = c.check(executor, Map.of("a", 3.0, "b", 8.0)
 | `ASMUtil` | getter 方法生成、动态类定义 |
 | `ASMClassLoader` | 根据字节码动态定义类 |
 
+### 序列化 `api.serialize`
+
+| 类 | 说明 |
+| --- | --- |
+| `StringSerializable` | 字符串序列化接口，提供 `serialize()` 与缓存的反序列化 |
+
 ### 其他 API
 
 | 类/接口 | 说明 |
 | --- | --- |
 | `Generator<T>` | 通用生成器接口 |
-| `Accessor<T>` | 访问器接口 |
-| `StringSerializable` | 字符串序列化接口（含缓存反序列化） |
 | `AliasedString` | 多别名、可匹配的可序列化字符串 |
 | `JsonConverter<O,T>` | 基于 JSON 的双向类型转换器（Guava `Converter`） |
 | `Paramed` | 持有可变参数数组的抽象基类 |
 | `IOResult` | IO 操作结果（成功标志 + 异常） |
 | `SQLSynthetic` | 标注 SQL 合成字段（生成 SQL 时忽略） |
-| `DeprecatedException` | 标记废弃行为的运行时异常 |
 
 ---
 
@@ -273,15 +289,14 @@ CompletableFuture<Boolean> result = c.check(executor, Map.of("a", 3.0, "b", 8.0)
 
 ### 脚本 `module.script`
 
+基于 Nashorn 的 JavaScript 引擎封装：
+
 | 类 | 说明 |
 | --- | --- |
-| `ProxyEngine<T>` | GraalVM JavaScript 引擎封装（持久/临时上下文） |
+| `ProxyEngine<T>` | JavaScript 引擎封装（类/对象导入、脚本运行、持久上下文） |
 | `JavaScriptTool` | JS 引擎辅助（数组构造、类查找、静态类包装） |
 | `JavaScriptFunction` | JS 函数封装，便于调用脚本函数 |
-
-### 反射 `module.reflect`
-
-`Reflect`：封装字段/方法访问、实例构造、类型转换（已标记 `@Deprecated`，推荐 Manifold 的 `@Jailbreak`）。
+| `StaticMethodRunnable` | 通过反射调用静态方法的可运行任务 |
 
 ### SQL `module.sql`
 
@@ -313,12 +328,13 @@ MoxUtil.warn("Something happened");
 
 | 依赖 | 用途 | 作用域 |
 | --- | --- | --- |
-| `manifold-ext-rt` | Manifold 扩展方法运行时 | `api` |
+| `manifold-rt` / `manifold-ext-rt` / `manifold-props-rt` | Manifold 扩展方法运行时 | `api` |
+| `manifold-ext` / `manifold-props` / `manifold-strings` | Manifold 编译期注解处理器 | `annotationProcessor` |
 | `commons-codec` | MD5/SHA 等摘要 | `api` |
 | `exp4j` | 数学表达式求值 | `api` |
-| `graalvm polyglot / js` | JavaScript 引擎 | `api` |
 | `asm` | 字节码生成 | `api` |
+| `nashorn-core` | JavaScript 引擎 | `implementation` |
 | `guava` | `Range`/`Converter` 等 | `compileOnly` |
 | `gson` | JSON 处理 | `compileOnly` |
-| `slf4j-api` / `logback` | 日志 | `compileOnly` |
+| `slf4j-api` / `logback-core` / `logback-classic` | 日志 | `compileOnly` |
 | `jetbrains annotations` | `@NotNull`/`@Nullable` | `compileOnly` |
