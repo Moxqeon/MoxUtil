@@ -13,7 +13,7 @@ import java.util.Random;
  *
  * @param <O> 随机选择的对象类型
  */
-public class WeightedRandom<O> extends SimpleSeeded implements Supplier<O> {
+public final class WeightedRandom<O> extends SimpleSeeded implements Supplier<O> {
     protected List<WeightEntry<O>> weightList = new ArrayList<>();
 
     public WeightedRandom() {

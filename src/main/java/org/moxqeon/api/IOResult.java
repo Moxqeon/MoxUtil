@@ -7,7 +7,7 @@ import java.io.IOException;
 /**
  * IO 操作结果，封装成功标志与可能出现的异常。
  */
-public class IOResult {
+public final class IOResult {
     public static final IOResult SUCCESS = new IOResult();
     public static final IOResult FAIL = new IOResult(null);
 
