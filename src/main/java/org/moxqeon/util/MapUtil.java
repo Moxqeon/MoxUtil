@@ -17,18 +17,6 @@ public final class MapUtil {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    @Nullable
-    public static <T> T get(@NotNull Map<?, ?> map, @Nullable Object key, @NotNull Class<T> tClass) {
-        Object value = map.get(key);
-        return value != null ? tClass.cast(value) : null;
-    }
-
-    @NotNull
-    public static <T> T getOrDefault(@NotNull Map<?, ?> map, @Nullable Object key, @NotNull Class<T> tClass, @NotNull T t) {
-        Object value = map.get(key);
-        return value != null ? tClass.cast(value) : t;
-    }
-
     public static <T> List<T> getFullList(@NotNull Map<?, List<T>> map) {
         List<T> result = new ArrayList<>();
         for (List<T> list : map.values())
