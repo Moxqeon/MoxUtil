@@ -2,7 +2,6 @@ package org.moxqeon.api.condition;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.moxqeon.util.MapUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,8 +27,8 @@ public class Criteria implements Condition {
     }
 
     public Criteria(@NotNull Map<?, ?> map, @NotNull String... variables) {
-        this.logic = Logic.valueOf(MapUtil.get(map, "Logic", String.class));
-        List<?> criteria = MapUtil.get(map, "Criteria", List.class);
+        this.logic = Logic.valueOf(map.get("Logic").castAs(String.class));
+        List<?> criteria = map.get("Criteria").castAs(List.class);
         for (Object obj : criteria) {
             if (obj instanceof Map) this.criteria.add(new Criteria((Map<?, ?>) obj, variables));
             else if (obj instanceof String) this.criteria.add(new Criterion((String) obj, variables));
