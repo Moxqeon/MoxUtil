@@ -9,15 +9,11 @@ public enum Judgement {
     MORE, EQUAL, LESS;
 
     public static Judgement fromOperator(char operator) {
-        switch (operator) {
-            case '<':
-                return LESS;
-            case '=':
-                return EQUAL;
-            case '>':
-                return MORE;
-            default:
-                throw new IllegalArgumentException("Unrecognizable operator: " + operator);
-        }
+        return switch (operator) {
+            case '<' -> LESS;
+            case '=' -> EQUAL;
+            case '>' -> MORE;
+            default -> throw new IllegalArgumentException("Unrecognizable operator: " + operator);
+        };
     }
 }
